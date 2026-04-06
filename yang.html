@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Annotated YANG Model Node Types</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #5b6472;
+      --border: #d9e1ec;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+
+      --struct: #1f77b4;
+      --value: #2ca02c;
+      --logic: #d62728;
+      --reuse: #9467bd;
+      --ops: #ff7f0e;
+
+      --struct-bg: #eaf4fb;
+      --value-bg: #edf8ed;
+      --logic-bg: #fdeeee;
+      --reuse-bg: #f4eef9;
+      --ops-bg: #fff3e8;
+
+      --code-bg: #0f172a;
+      --code-text: #e5edf7;
+      --code-comment: #94a3b8;
+      --code-keyword: #93c5fd;
+      --code-string: #fcd34d;
+      --code-type: #86efac;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #ffffff 0%, #eef4fb 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 28px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    h1, h2, h3 {
+      margin-top: 0;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.4rem;
+      margin: 0 0 12px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+      margin: 0 0 8px;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 900px;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .legend-item {
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .struct { background: var(--struct-bg); color: var(--struct); }
+    .value  { background: var(--value-bg);  color: var(--value); }
+    .logic  { background: var(--logic-bg);  color: var(--logic); }
+    .reuse  { background: var(--reuse-bg);  color: var(--reuse); }
+    .ops    { background: var(--ops-bg);    color: var(--ops); }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    pre {
+      margin: 0;
+      padding: 22px;
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 16px;
+      overflow-x: auto;
+      border: 1px solid #1e293b;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      tab-size: 2;
+      white-space: pre;
+    }
+
+    .comment { color: var(--code-comment); }
+    .keyword { color: var(--code-keyword); font-weight: 600; }
+    .string  { color: var(--code-string); }
+    .type    { color: var(--code-type); }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      vertical-align: middle;
+      margin-left: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 24px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .summary-table th,
+    .summary-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .summary-table th {
+      background: #f8fafc;
+      font-size: 0.95rem;
+    }
+
+    .summary-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill.struct { background: var(--struct); color: #fff; }
+    .pill.value  { background: var(--value); color: #fff; }
+    .pill.logic  { background: var(--logic); color: #fff; }
+    .pill.reuse  { background: var(--reuse); color: #fff; }
+    .pill.ops    { background: var(--ops); color: #fff; }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 1.7rem;
+      }
+
+      pre {
+        font-size: 0.87rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>Annotated YANG Model with Node Types</h1>
+      <p class="subtitle">
+        This page shows a single illustrative YANG model containing the major YANG node types in one place.
+        Each node type is labeled inside the model and explained in plain language so students can connect
+        syntax to purpose.
+      </p>
+
+      <div class="legend">
+        <div class="legend-item struct">Blue = Structural nodes</div>
+        <div class="legend-item value">Green = Value / data nodes</div>
+        <div class="legend-item logic">Red = Logic / relationship nodes</div>
+        <div class="legend-item reuse">Purple = Reuse / extension nodes</div>
+        <div class="legend-item ops">Orange = Operations / events</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Annotated Example Model</h2>
+      <pre><span class="keyword">module</span> example-network {
+  <span class="keyword">namespace</span> <span class="string">"http://example.com/example-network"</span>;
+  <span class="keyword">prefix</span> ex;
+
+  <span class="keyword">import</span> ietf-inet-types { <span class="keyword">prefix</span> inet; }
+
+  <span class="keyword">organization</span> <span class="string">"Example Organization"</span>;
+  <span class="keyword">description</span>
+    <span class="string">"Illustrative YANG model showing common node types in one file."</span>;
+
+  <span class="comment">// TYPEDEF [Reusable custom type]</span>
+  <span class="comment">// What it does: Defines a custom type that can be reused by multiple leaves.</span>
+  <span class="keyword">typedef</span> percent {
+    <span class="keyword">type</span> <span class="type">uint8</span> {
+      <span class="keyword">range</span> <span class="string">"0..100"</span>;
+    }
+    <span class="keyword">description</span> <span class="string">"Percentage value."</span>;
+  }
+
+  <span class="comment">// GROUPING [Reusable block of nodes]</span>
+  <span class="comment">// What it does: Defines a reusable structure that can later be inserted with 'uses'.</span>
+  <span class="keyword">grouping</span> common-interface-config {
+    <span class="keyword">description</span> <span class="string">"Reusable interface configuration block."</span>;
+
+    <span class="comment">// LEAF [Single value]</span>
+    <span class="comment">// What it does: Stores one scalar value.</span>
+    <span class="keyword">leaf</span> enabled {
+      <span class="keyword">type</span> <span class="type">boolean</span>;
+      <span class="keyword">default</span> <span class="string">"true"</span>;
+      <span class="keyword">description</span> <span class="string">"Administratively enable or disable interface."</span>;
+    }
+
+    <span class="comment">// LEAF [Single value]</span>
+    <span class="comment">// What it does: Stores one MTU value.</span>
+    <span class="keyword">leaf</span> mtu {
+      <span class="keyword">type</span> <span class="type">uint16</span>;
+      <span class="keyword">description</span> <span class="string">"Interface MTU."</span>;
+    }
+  }
+
+  <span class="comment">// CONTAINER [Structural grouping node]</span>
+  <span class="comment">// What it does: Groups related child nodes into a hierarchy.</span>
+  <span class="keyword">container</span> system {
+    <span class="keyword">description</span> <span class="string">"Top-level system container."</span>;
+
+    <span class="comment">// LEAF [Single value]</span>
+    <span class="comment">// What it does: Stores one hostname.</span>
+    <span class="keyword">leaf</span> hostname {
+      <span class="keyword">type</span> <span class="type">string</span>;
+      <span class="keyword">mandatory</span> true;
+      <span class="keyword">description</span> <span class="string">"Device hostname."</span>;
+    }
+
+    <span class="comment">// LEAF-LIST [Multiple simple values]</span>
+    <span class="comment">// What it does: Stores many simple values of the same type.</span>
+    <span class="keyword">leaf-list</span> dns-servers {
+      <span class="keyword">type</span> inet:ip-address;
+      <span class="keyword">description</span> <span class="string">"List of DNS servers."</span>;
+    }
+
+    <span class="comment">// CHOICE [Mutually exclusive alternatives]</span>
+    <span class="comment">// What it does: Selects one of several branches.</span>
+    <span class="keyword">choice</span> login-method {
+      <span class="keyword">description</span> <span class="string">"Choose one login authentication style."</span>;
+
+      <span class="comment">// CASE [One branch of a choice]</span>
+      <span class="comment">// What it does: Defines one alternative under the choice.</span>
+      <span class="keyword">case</span> local-login {
+        <span class="keyword">leaf</span> local-user-db {
+          <span class="keyword">type</span> <span class="type">boolean</span>;
+          <span class="keyword">default</span> <span class="string">"true"</span>;
+          <span class="keyword">description</span> <span class="string">"Use local user database."</span>;
+        }
+      }
+
+      <span class="comment">// CASE [Alternative branch of the same choice]</span>
+      <span class="comment">// What it does: Defines another exclusive option.</span>
+      <span class="keyword">case</span> radius-login {
+        <span class="keyword">leaf</span> radius-server {
+          <span class="keyword">type</span> inet:ip-address;
+          <span class="keyword">description</span> <span class="string">"RADIUS server address."</span>;
+        }
+      }
+    }
+  }
+
+  <span class="comment">// CONTAINER [Structural grouping node]</span>
+  <span class="comment">// What it does: Holds all interface-related data.</span>
+  <span class="keyword">container</span> interfaces {
+    <span class="keyword">description</span> <span class="string">"Container for interface list."</span>;
+
+    <span class="comment">// LIST [Repeated keyed entries]</span>
+    <span class="comment">// What it does: Represents multiple interface entries, each identified by name.</span>
+    <span class="keyword">list</span> interface {
+      <span class="keyword">key</span> <span class="string">"name"</span>;
+      <span class="keyword">description</span> <span class="string">"Interface entries."</span>;
+
+      <span class="comment">// LEAF [Key value]</span>
+      <span class="comment">// What it does: Stores the unique name of each interface.</span>
+      <span class="keyword">leaf</span> name {
+        <span class="keyword">type</span> <span class="type">string</span>;
+        <span class="keyword">description</span> <span class="string">"Interface name."</span>;
+      }
+
+      <span class="comment">// USES [Insert grouping contents]</span>
+      <span class="comment">// What it does: Reuses the nodes defined in 'common-interface-config'.</span>
+      <span class="keyword">uses</span> common-interface-config;
+
+      <span class="comment">// CONTAINER [Nested configuration block]</span>
+      <span class="comment">// What it does: Holds configuration parameters.</span>
+      <span class="keyword">container</span> config {
+        <span class="keyword">description</span> <span class="string">"Config parameters."</span>;
+
+        <span class="comment">// LEAF [Single value]</span>
+        <span class="comment">// What it does: Stores one description string.</span>
+        <span class="keyword">leaf</span> description {
+          <span class="keyword">type</span> <span class="type">string</span>;
+          <span class="keyword">description</span> <span class="string">"Interface description."</span>;
+        }
+
+        <span class="comment">// LEAF using TYPEDEF [Single value with reusable type]</span>
+        <span class="comment">// What it does: Stores one threshold using the custom 'percent' type.</span>
+        <span class="keyword">leaf</span> utilization-threshold {
+          <span class="keyword">type</span> percent;
+          <span class="keyword">description</span> <span class="string">"Utilization alarm threshold."</span>;
+        }
+      }
+
+      <span class="comment">// CONTAINER [Operational state block]</span>
+      <span class="comment">// What it does: Holds actual runtime state instead of intended configuration.</span>
+      <span class="keyword">container</span> state {
+        <span class="keyword">config</span> false;
+        <span class="keyword">description</span> <span class="string">"Operational state data."</span>;
+
+        <span class="comment">// LEAF [Operational value]</span>
+        <span class="comment">// What it does: Stores one operational status value.</span>
+        <span class="keyword">leaf</span> oper-status {
+          <span class="keyword">type</span> <span class="type">enumeration</span> {
+            <span class="keyword">enum</span> up;
+            <span class="keyword">enum</span> down;
+            <span class="keyword">enum</span> testing;
+          }
+          <span class="keyword">description</span> <span class="string">"Operational status."</span>;
+        }
+
+        <span class="comment">// LEAF [Counter value]</span>
+        <span class="comment">// What it does: Stores one inbound octet counter.</span>
+        <span class="keyword">leaf</span> in-octets {
+          <span class="keyword">type</span> <span class="type">uint64</span>;
+          <span class="keyword">description</span> <span class="string">"Incoming octets counter."</span>;
+        }
+      }
+    }
+  }
+
+  <span class="comment">// CONTAINER [Structural grouping node]</span>
+  <span class="comment">// What it does: Groups service definitions.</span>
+  <span class="keyword">container</span> services {
+    <span class="keyword">description</span> <span class="string">"Service definitions."</span>;
+
+    <span class="comment">// LIST [Repeated keyed entries]</span>
+    <span class="comment">// What it does: Holds multiple service entries.</span>
+    <span class="keyword">list</span> service {
+      <span class="keyword">key</span> <span class="string">"service-id"</span>;
+      <span class="keyword">description</span> <span class="string">"Configured services."</span>;
+
+      <span class="comment">// LEAF [Single value]</span>
+      <span class="comment">// What it does: Stores the unique service identifier.</span>
+      <span class="keyword">leaf</span> service-id {
+        <span class="keyword">type</span> <span class="type">string</span>;
+        <span class="keyword">description</span> <span class="string">"Unique service identifier."</span>;
+      }
+
+      <span class="comment">// LEAFREF [Reference to another node]</span>
+      <span class="comment">// What it does: Refers to an existing interface name elsewhere in the model.</span>
+      <span class="keyword">leaf</span> bound-interface {
+        <span class="keyword">type</span> <span class="type">leafref</span> {
+          <span class="keyword">path</span> <span class="string">"/interfaces/interface/name"</span>;
+        }
+        <span class="keyword">description</span> <span class="string">"Reference to an existing interface."</span>;
+      }
+    }
+  }
+
+  <span class="comment">// AUGMENT [Extend an existing model location]</span>
+  <span class="comment">// What it does: Adds new nodes under a place that already exists.</span>
+  <span class="keyword">augment</span> <span class="string">"/interfaces/interface/state"</span> {
+    <span class="keyword">description</span> <span class="string">"Add extra operational data to interface state."</span>;
+
+    <span class="comment">// LEAF [Added value node]</span>
+    <span class="comment">// What it does: Adds one more value to the augmented subtree.</span>
+    <span class="keyword">leaf</span> last-change {
+      <span class="keyword">type</span> <span class="type">string</span>;
+      <span class="keyword">description</span> <span class="string">"Timestamp of last state change."</span>;
+    }
+  }
+
+  <span class="comment">// RPC [Operation]</span>
+  <span class="comment">// What it does: Defines an invokable action instead of persistent data.</span>
+  <span class="keyword">rpc</span> clear-interface-counters {
+    <span class="keyword">description</span> <span class="string">"Clear counters on an interface."</span>;
+
+    <span class="keyword">input</span> {
+      <span class="comment">// LEAF [RPC input parameter]</span>
+      <span class="comment">// What it does: Provides the interface name to the operation.</span>
+      <span class="keyword">leaf</span> interface-name {
+        <span class="keyword">type</span> <span class="type">string</span>;
+        <span class="keyword">description</span> <span class="string">"Interface whose counters will be cleared."</span>;
+      }
+    }
+
+    <span class="keyword">output</span> {
+      <span class="comment">// LEAF [RPC output parameter]</span>
+      <span class="comment">// What it does: Returns the result of the operation.</span>
+      <span class="keyword">leaf</span> result {
+        <span class="keyword">type</span> <span class="type">string</span>;
+        <span class="keyword">description</span> <span class="string">"Operation result."</span>;
+      }
+    }
+  }
+
+  <span class="comment">// NOTIFICATION [Event emitted by the system]</span>
+  <span class="comment">// What it does: Defines an asynchronous event message.</span>
+  <span class="keyword">notification</span> interface-down {
+    <span class="keyword">description</span> <span class="string">"Generated when an interface goes down."</span>;
+
+    <span class="comment">// LEAF [Notification field]</span>
+    <span class="comment">// What it does: Carries the affected interface name.</span>
+    <span class="keyword">leaf</span> interface-name {
+      <span class="keyword">type</span> <span class="type">string</span>;
+      <span class="keyword">description</span> <span class="string">"Affected interface."</span>;
+    }
+
+    <span class="comment">// LEAF [Notification field]</span>
+    <span class="comment">// What it does: Carries the reason for the event.</span>
+    <span class="keyword">leaf</span> reason {
+      <span class="keyword">type</span> <span class="type">string</span>;
+      <span class="keyword">description</span> <span class="string">"Reason for failure."</span>;
+    }
+  }
+}</pre>
+      <p class="footer-note">
+        This is an illustrative teaching model, not a production vendor model.
+      </p>
+    </section>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>Node Types and What They Do</h2>
+        <div class="cards">
+          <div class="card">
+            <h3>container <span class="tag struct">STRUCTURE</span></h3>
+            <p>Groups related child nodes into a hierarchy.</p>
+          </div>
+          <div class="card">
+            <h3>list <span class="tag struct">STRUCTURE</span></h3>
+            <p>Represents repeated entries, usually identified by a key.</p>
+          </div>
+          <div class="card">
+            <h3>leaf <span class="tag value">VALUE</span></h3>
+            <p>Stores one single scalar value.</p>
+          </div>
+          <div class="card">
+            <h3>leaf-list <span class="tag value">VALUE</span></h3>
+            <p>Stores multiple simple values of the same type.</p>
+          </div>
+          <div class="card">
+            <h3>choice <span class="tag logic">LOGIC</span></h3>
+            <p>Defines mutually exclusive alternatives.</p>
+          </div>
+          <div class="card">
+            <h3>case <span class="tag logic">LOGIC</span></h3>
+            <p>Defines one branch inside a choice.</p>
+          </div>
+          <div class="card">
+            <h3>leafref <span class="tag logic">REFERENCE</span></h3>
+            <p>Points to another node elsewhere in the model.</p>
+          </div>
+          <div class="card">
+            <h3>typedef <span class="tag reuse">REUSE</span></h3>
+            <p>Defines a reusable custom type.</p>
+          </div>
+          <div class="card">
+            <h3>grouping <span class="tag reuse">REUSE</span></h3>
+            <p>Defines a reusable block of nodes.</p>
+          </div>
+          <div class="card">
+            <h3>uses <span class="tag reuse">REUSE</span></h3>
+            <p>Inserts the contents of a grouping.</p>
+          </div>
+          <div class="card">
+            <h3>augment <span class="tag reuse">EXTEND</span></h3>
+            <p>Adds new nodes into an existing location in the tree.</p>
+          </div>
+          <div class="card">
+            <h3>rpc <span class="tag ops">OPERATION</span></h3>
+            <p>Defines an invokable operation.</p>
+          </div>
+          <div class="card">
+            <h3>notification <span class="tag ops">EVENT</span></h3>
+            <p>Defines an asynchronous event emitted by the system.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Quick Summary Table</h2>
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Node Type</th>
+              <th>Purpose</th>
+              <th>Example in Model</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill struct">container</span></td>
+              <td>Groups related child nodes</td>
+              <td><code>system</code>, <code>interfaces</code>, <code>services</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill struct">list</span></td>
+              <td>Repeating keyed entries</td>
+              <td><code>interface</code>, <code>service</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill value">leaf</span></td>
+              <td>One single value</td>
+              <td><code>hostname</code>, <code>mtu</code>, <code>oper-status</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill value">leaf-list</span></td>
+              <td>Multiple simple values</td>
+              <td><code>dns-servers</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill logic">choice</span></td>
+              <td>One of several alternatives</td>
+              <td><code>login-method</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill logic">case</span></td>
+              <td>One branch of a choice</td>
+              <td><code>local-login</code>, <code>radius-login</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill logic">leafref</span></td>
+              <td>Reference to another node</td>
+              <td><code>bound-interface</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill reuse">typedef</span></td>
+              <td>Reusable custom type</td>
+              <td><code>percent</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill reuse">grouping</span></td>
+              <td>Reusable block of nodes</td>
+              <td><code>common-interface-config</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill reuse">uses</span></td>
+              <td>Insert a grouping</td>
+              <td><code>uses common-interface-config</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill reuse">augment</span></td>
+              <td>Extend an existing subtree</td>
+              <td><code>augment "/interfaces/interface/state"</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill ops">rpc</span></td>
+              <td>Invokable operation</td>
+              <td><code>clear-interface-counters</code></td>
+            </tr>
+            <tr>
+              <td><span class="pill ops">notification</span></td>
+              <td>System event</td>
+              <td><code>interface-down</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Teaching Framing</h2>
+      <p>
+        A simple way to explain the model is:
+      </p>
+      <div class="cards">
+        <div class="card">
+          <h3><span class="pill struct">Structure</span></h3>
+          <p><code>container</code>, <code>list</code></p>
+        </div>
+        <div class="card">
+          <h3><span class="pill value">Values</span></h3>
+          <p><code>leaf</code>, <code>leaf-list</code></p>
+        </div>
+        <div class="card">
+          <h3><span class="pill logic">Logic &amp; Relationships</span></h3>
+          <p><code>choice</code>, <code>case</code>, <code>leafref</code></p>
+        </div>
+        <div class="card">
+          <h3><span class="pill reuse">Reuse &amp; Extension</span></h3>
+          <p><code>typedef</code>, <code>grouping</code>, <code>uses</code>, <code>augment</code></p>
+        </div>
+        <div class="card">
+          <h3><span class="pill ops">Behavior</span></h3>
+          <p><code>rpc</code>, <code>notification</code></p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
